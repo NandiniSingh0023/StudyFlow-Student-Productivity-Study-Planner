@@ -3,6 +3,8 @@ import dotenv from 'dotenv';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
+import mongoose from 'mongoose';
+import connectDB from './config/db.js';
 import { notFound, errorHandler } from './middleware/errorMiddleware.js';
 
 dotenv.config();
@@ -26,10 +28,18 @@ if (process.env.NODE_ENV !== 'test') {
 
 // Health check route
 app.get('/api/health', (_req, res) => {
+  const dbStates = {
+    0: 'disconnected',
+    1: 'connected',
+    2: 'connecting',
+    3: 'disconnecting',
+  };
+
   res.status(200).json({
     success: true,
     message: 'StudyFlow API is running',
     environment: process.env.NODE_ENV || 'development',
+    database: dbStates[mongoose.connection.readyState] || 'unknown',
     timestamp: new Date().toISOString(),
   });
 });
@@ -40,10 +50,20 @@ app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 
+const startServer = async () => {
+  try {
+    await connectDB();
+    app.listen(PORT, () => {
+      console.log(`StudyFlow server running on port ${PORT}`);
+    });
+  } catch (error) {
+    console.error(`Failed to start server: ${error.message}`);
+    process.exit(1);
+  }
+};
+
 if (process.env.NODE_ENV !== 'test') {
-  app.listen(PORT, () => {
-    console.log(`StudyFlow server running on port ${PORT}`);
-  });
+  startServer();
 }
 
 export default app;
