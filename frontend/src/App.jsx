@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { Menu } from 'lucide-react';
 import Sidebar from './components/layout/Sidebar';
-import { Button, Card } from './components/common';
+import TopNavbar from './components/layout/TopNavbar';
+import { Card } from './components/common';
 
 function PlaceholderView({ title }) {
   return (
-    <Card title={title} subtitle="Responsive Sidebar and Mobile Drawer verified">
+    <Card title={title} subtitle="TopNavbar and Sidebar layout components active">
       <p className="text-sm text-slate-600">
-        Navigate across modules using the desktop sidebar or mobile drawer.
+        Ready to wrap into DashboardLayout and connect all StudyFlow routes.
       </p>
     </Card>
   );
@@ -22,15 +22,10 @@ function App() {
       <div className="min-h-screen bg-surface-canvas">
         <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-        <div className="lg:pl-64">
-          <div className="p-4 sm:p-6">
-            <div className="mb-4 lg:hidden">
-              <Button variant="secondary" size="sm" onClick={() => setSidebarOpen(true)}>
-                <Menu className="h-4 w-4" />
-                Menu
-              </Button>
-            </div>
+        <div className="lg:pl-64 flex flex-col min-h-screen">
+          <TopNavbar onOpenSidebar={() => setSidebarOpen(true)} />
 
+          <main className="flex-1 p-4 sm:p-6 lg:p-8">
             <Routes>
               <Route path="/" element={<Navigate to="/dashboard" replace />} />
               <Route path="/dashboard" element={<PlaceholderView title="Dashboard" />} />
@@ -40,7 +35,7 @@ function App() {
               <Route path="/analytics" element={<PlaceholderView title="Analytics" />} />
               <Route path="/settings" element={<PlaceholderView title="Settings" />} />
             </Routes>
-          </div>
+          </main>
         </div>
       </div>
     </BrowserRouter>
