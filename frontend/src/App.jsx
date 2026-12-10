@@ -1,66 +1,49 @@
 import { useState } from 'react';
-import { BookOpen, Plus } from 'lucide-react';
-import { Badge, Button, Card, Input, Modal } from './components/common';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { Menu } from 'lucide-react';
+import Sidebar from './components/layout/Sidebar';
+import { Button, Card } from './components/common';
+
+function PlaceholderView({ title }) {
+  return (
+    <Card title={title} subtitle="Responsive Sidebar and Mobile Drawer verified">
+      <p className="text-sm text-slate-600">
+        Navigate across modules using the desktop sidebar or mobile drawer.
+      </p>
+    </Card>
+  );
+}
 
 function App() {
-  const [modalOpen, setModalOpen] = useState(false);
-  const [sampleTitle, setSampleTitle] = useState('');
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <main className="min-h-screen bg-surface-canvas flex items-center justify-center p-6">
-      <Card
-        title="StudyFlow UI Primitives"
-        subtitle="Phase 3 design system components ready for layouts and pages"
-        action={<Badge variant="brand" dot>Phase 3</Badge>}
-        hover
-        className="max-w-xl w-full"
-      >
-        <div className="space-y-5">
-          <div className="flex flex-wrap gap-2">
-            <Badge variant="success" dot>Completed</Badge>
-            <Badge variant="warning" dot>Pending</Badge>
-            <Badge variant="danger" dot>Overdue</Badge>
-            <Badge variant="neutral">General</Badge>
-          </div>
+    <BrowserRouter>
+      <div className="min-h-screen bg-surface-canvas">
+        <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-          <Input
-            label="Quick Preview Input"
-            icon={BookOpen}
-            placeholder="e.g., Data Structures Lab Assignment"
-            value={sampleTitle}
-            onChange={(e) => setSampleTitle(e.target.value)}
-            helperText="Reusable Input component with icon and focus ring."
-          />
+        <div className="lg:pl-64">
+          <div className="p-4 sm:p-6">
+            <div className="mb-4 lg:hidden">
+              <Button variant="secondary" size="sm" onClick={() => setSidebarOpen(true)}>
+                <Menu className="h-4 w-4" />
+                Menu
+              </Button>
+            </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <Button onClick={() => setModalOpen(true)}>
-              <Plus className="h-4 w-4" />
-              Open Sample Modal
-            </Button>
-            <Button variant="secondary">Secondary</Button>
-            <Button variant="ghost">Ghost</Button>
+            <Routes>
+              <Route path="/" element={<Navigate to="/dashboard" replace />} />
+              <Route path="/dashboard" element={<PlaceholderView title="Dashboard" />} />
+              <Route path="/tasks" element={<PlaceholderView title="Tasks" />} />
+              <Route path="/subjects" element={<PlaceholderView title="Subjects" />} />
+              <Route path="/timetable" element={<PlaceholderView title="Timetable" />} />
+              <Route path="/analytics" element={<PlaceholderView title="Analytics" />} />
+              <Route path="/settings" element={<PlaceholderView title="Settings" />} />
+            </Routes>
           </div>
         </div>
-      </Card>
-
-      <Modal
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-        title="Modal Component Preview"
-        description="Press Escape or click outside to dismiss."
-      >
-        <p className="text-sm text-slate-600 mb-5">
-          {sampleTitle
-            ? `Current input value: "${sampleTitle}"`
-            : 'Reusable accessible modal ready for tasks, subjects, and study sessions.'}
-        </p>
-        <div className="flex justify-end gap-2">
-          <Button variant="secondary" onClick={() => setModalOpen(false)}>
-            Close
-          </Button>
-        </div>
-      </Modal>
-    </main>
+      </div>
+    </BrowserRouter>
   );
 }
 
