@@ -1,43 +1,30 @@
-import { useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import Sidebar from './components/layout/Sidebar';
-import TopNavbar from './components/layout/TopNavbar';
-import { Card } from './components/common';
-
-function PlaceholderView({ title }) {
-  return (
-    <Card title={title} subtitle="TopNavbar and Sidebar layout components active">
-      <p className="text-sm text-slate-600">
-        Ready to wrap into DashboardLayout and connect all StudyFlow routes.
-      </p>
-    </Card>
-  );
-}
+import DashboardLayout from './layouts/DashboardLayout';
+import DashboardPage from './pages/DashboardPage';
+import TasksPage from './pages/TasksPage';
+import SubjectsPage from './pages/SubjectsPage';
+import TimetablePage from './pages/TimetablePage';
+import AnalyticsPage from './pages/AnalyticsPage';
+import SettingsPage from './pages/SettingsPage';
+import NotFoundPage from './pages/NotFoundPage';
 
 function App() {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-
   return (
     <BrowserRouter>
-      <div className="min-h-screen bg-surface-canvas">
-        <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+      <Routes>
+        <Route path="/" element={<Navigate to="/dashboard" replace />} />
 
-        <div className="lg:pl-64 flex flex-col min-h-screen">
-          <TopNavbar onOpenSidebar={() => setSidebarOpen(true)} />
+        <Route element={<DashboardLayout />}>
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/tasks" element={<TasksPage />} />
+          <Route path="/subjects" element={<SubjectsPage />} />
+          <Route path="/timetable" element={<TimetablePage />} />
+          <Route path="/analytics" element={<AnalyticsPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+        </Route>
 
-          <main className="flex-1 p-4 sm:p-6 lg:p-8">
-            <Routes>
-              <Route path="/" element={<Navigate to="/dashboard" replace />} />
-              <Route path="/dashboard" element={<PlaceholderView title="Dashboard" />} />
-              <Route path="/tasks" element={<PlaceholderView title="Tasks" />} />
-              <Route path="/subjects" element={<PlaceholderView title="Subjects" />} />
-              <Route path="/timetable" element={<PlaceholderView title="Timetable" />} />
-              <Route path="/analytics" element={<PlaceholderView title="Analytics" />} />
-              <Route path="/settings" element={<PlaceholderView title="Settings" />} />
-            </Routes>
-          </main>
-        </div>
-      </div>
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
     </BrowserRouter>
   );
 }
