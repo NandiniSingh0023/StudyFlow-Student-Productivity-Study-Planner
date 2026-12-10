@@ -1,52 +1,23 @@
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  body {
+    @apply bg-surface-canvas text-slate-900 font-sans antialiased;
+  }
 }
 
-body {
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  background-color: #f8fafc;
-  color: #0f172a;
-  line-height: 1.5;
-}
+@layer components {
+  .card-surface {
+    @apply bg-surface-card border border-slate-200/90 rounded-2xl shadow-card;
+  }
 
-.app-shell {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1.5rem;
-}
-
-.app-card {
-  max-width: 520px;
-  width: 100%;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
-  padding: 2rem;
-  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
-}
-
-.app-badge {
-  display: inline-block;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: #2563eb;
-  background: #eff6ff;
-  padding: 0.25rem 0.75rem;
-  border-radius: 9999px;
-  margin-bottom: 1rem;
-}
-
-.app-card h1 {
-  font-size: 1.5rem;
-  font-weight: 700;
-  margin-bottom: 0.5rem;
-}
-
-.app-card p {
-  font-size: 0.95rem;
-  color: #475569;
+  .focus-ring {
+    @apply focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600;
+  }
 }
