@@ -10,6 +10,7 @@ import dashboardRoutes from './routes/dashboardRoutes.js';
 import taskRoutes from './routes/taskRoutes.js';
 import subjectRoutes from './routes/subjectRoutes.js';
 import timetableRoutes from './routes/timetableRoutes.js';
+import analyticsRoutes from './routes/analyticsRoutes.js';
 import { notFound, errorHandler } from './middleware/errorMiddleware.js';
 
 dotenv.config();
@@ -55,6 +56,7 @@ app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/tasks', taskRoutes);
 app.use('/api/subjects', subjectRoutes);
 app.use('/api/timetable', timetableRoutes);
+app.use('/api/analytics', analyticsRoutes);
 
 // 404 and centralized error handling
 app.use(notFound);
