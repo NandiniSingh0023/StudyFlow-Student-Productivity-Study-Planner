@@ -1,15 +1,23 @@
 import { useCallback, useEffect, useState } from 'react';
-import { CheckCircle2, ClipboardList, Plus, RefreshCw } from 'lucide-react';
+import toast from 'react-hot-toast';
+import { ClipboardList, Plus, RefreshCw } from 'lucide-react';
 import { Badge, Button, Card } from '../components/common';
 import TaskFilters from '../components/tasks/TaskFilters';
+import TaskTable from '../components/tasks/TaskTable';
+import TaskModal from '../components/tasks/TaskModal';
 import useDebounce from '../hooks/useDebounce';
-import { fetchTasks } from '../services/taskService';
-import { formatShortDate, getErrorMessage } from '../utils/formatters';
+import { createTask, fetchTasks, updateTask } from '../services/taskService';
+import { getErrorMessage } from '../utils/formatters';
 
 function TasksPage() {
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  // Modal state
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingTask, setEditingTask] = useState(null);
+  const [saving, setSaving] = useState(false);
 
   // Filter and sort state
   const [search, setSearch] = useState('');
@@ -45,6 +53,36 @@ function TasksPage() {
     loadTasks();
   }, [loadTasks]);
 
+  const handleOpenCreate = () => {
+    setEditingTask(null);
+    setModalOpen(true);
+  };
+
+  const handleOpenEdit = (task) => {
+    setEditingTask(task);
+    setModalOpen(true);
+  };
+
+  const handleSaveTask = async (payload) => {
+    setSaving(true);
+    try {
+      if (editingTask) {
+        await updateTask(editingTask._id, payload);
+        toast.success('Task updated successfully');
+      } else {
+        await createTask(payload);
+        toast.success('Task created successfully');
+      }
+      setModalOpen(false);
+      setEditingTask(null);
+      await loadTasks();
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Unable to save task'));
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleResetFilters = () => {
     setSearch('');
     setStatus('');
@@ -75,7 +113,7 @@ function TasksPage() {
               {completedCount} Done
             </Badge>
           </div>
-          <Button size="md" disabled title="Task creation modal arrives in Commit #27">
+          <Button size="md" onClick={handleOpenCreate}>
             <Plus className="h-4 w-4" />
             New Task
           </Button>
@@ -117,51 +155,28 @@ function TasksPage() {
           <h3 className="text-base font-semibold text-slate-800">
             No matching tasks found
           </h3>
-          <p className="text-xs text-slate-500 mt-1">
-            Try adjusting your search or filter criteria, or add a new task.
+          <p className="text-xs text-slate-500 mt-1 mb-4">
+            Create your first task or adjust your search and filter criteria.
           </p>
+          <Button size="sm" onClick={handleOpenCreate}>
+            <Plus className="h-4 w-4" />
+            Create Task
+          </Button>
         </Card>
       ) : (
-        <Card padding="none">
-          <ul className="divide-y divide-slate-100">
-            {tasks.map((task) => (
-              <li
-                key={task._id}
-                className="flex items-center justify-between gap-4 px-5 py-3.5"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <CheckCircle2
-                    className={`h-4 w-4 shrink-0 ${
-                      task.status === 'completed'
-                        ? 'text-emerald-500'
-                        : 'text-slate-300'
-                    }`}
-                  />
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-slate-900 truncate">
-                      {task.title}
-                    </p>
-                    <p className="text-xs text-slate-500">
-                      Due {formatShortDate(task.dueDate)}
-                    </p>
-                  </div>
-                </div>
-                <Badge
-                  variant={
-                    task.priority === 'high'
-                      ? 'danger'
-                      : task.priority === 'medium'
-                      ? 'warning'
-                      : 'neutral'
-                  }
-                >
-                  {task.priority}
-                </Badge>
-              </li>
-            ))}
-          </ul>
-        </Card>
+        <TaskTable tasks={tasks} onEdit={handleOpenEdit} />
       )}
+
+      <TaskModal
+        isOpen={modalOpen}
+        onClose={() => {
+          setModalOpen(false);
+          setEditingTask(null);
+        }}
+        onSubmit={handleSaveTask}
+        initialTask={editingTask}
+        isSaving={saving}
+      />
     </div>
   );
 }
