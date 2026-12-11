@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { BookOpen, Plus, RefreshCw } from 'lucide-react';
-import { Badge, Button, Card, ConfirmModal } from '../components/common';
+import { Badge, Button, Card, ConfirmModal, EmptyState } from '../components/common';
 import SubjectCard from '../components/subjects/SubjectCard';
 import SubjectModal from '../components/subjects/SubjectModal';
 import {
@@ -121,19 +121,17 @@ function SubjectsPage() {
           </Button>
         </Card>
       ) : subjects.length === 0 ? (
-        <Card className="text-center py-10">
-          <BookOpen className="h-10 w-10 text-slate-300 mx-auto mb-3" />
-          <h3 className="text-base font-semibold text-slate-800">
-            No subjects added yet
-          </h3>
-          <p className="text-xs text-slate-500 mt-1 mb-4">
-            Add your semester courses to link tasks and track subject-wise completion.
-          </p>
-          <Button size="sm" onClick={handleOpenCreate}>
-            <Plus className="h-4 w-4" />
-            Add First Subject
-          </Button>
-        </Card>
+        <EmptyState
+          icon={BookOpen}
+          title="No subjects added yet"
+          description="Add your semester courses to link tasks and track subject-wise completion."
+          action={
+            <Button size="sm" onClick={handleOpenCreate}>
+              <Plus className="h-4 w-4" />
+              Add First Subject
+            </Button>
+          }
+        />
       ) : (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
           {subjects.map((subject) => (

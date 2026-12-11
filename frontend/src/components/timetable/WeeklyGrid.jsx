@@ -9,6 +9,7 @@ function WeeklyGrid({
   onEdit,
   onDelete,
   canCreate = false,
+  compact = false,
 }) {
   const sessionsByDay = weekDays.reduce((acc, day) => {
     acc[day.isoDate] = [];
@@ -30,7 +31,9 @@ function WeeklyGrid({
         return (
           <section
             key={day.isoDate}
-            className={`rounded-2xl border p-3 flex flex-col min-h-[220px] transition-colors ${
+            className={`rounded-2xl border flex flex-col transition-colors ${
+              compact ? 'p-2.5 min-h-[175px]' : 'p-3 min-h-[220px]'
+            } ${
               day.isToday
                 ? 'border-brand-500 bg-brand-50/40 ring-2 ring-brand-500/15'
                 : 'border-slate-200 bg-white shadow-card'

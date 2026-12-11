@@ -124,12 +124,12 @@ function AnalyticsPage() {
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 [&>*]:min-w-0">
         <WeeklyActivityChart data={overview?.weeklyStudyActivity || []} />
         <TaskStatusPie breakdown={breakdown} />
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 [&>*]:min-w-0">
         <SubjectProgressBar subjects={subjects} />
         <MonthlyTrendChart data={trends?.monthlyCompletion || []} />
       </div>

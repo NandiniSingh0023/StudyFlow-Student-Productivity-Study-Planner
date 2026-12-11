@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useOutletContext } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { ClipboardList, Plus, RefreshCw } from 'lucide-react';
-import { Badge, Button, Card, ConfirmModal } from '../components/common';
+import { Badge, Button, Card, ConfirmModal, EmptyState } from '../components/common';
 import TaskFilters from '../components/tasks/TaskFilters';
 import TaskTable from '../components/tasks/TaskTable';
 import TaskModal from '../components/tasks/TaskModal';
@@ -17,6 +18,9 @@ import { fetchSubjects } from '../services/subjectService';
 import { getErrorMessage } from '../utils/formatters';
 
 function TasksPage() {
+  const outletContext = useOutletContext();
+  const refreshNotifications = outletContext?.refreshNotifications;
+
   const [tasks, setTasks] = useState([]);
   const [subjects, setSubjects] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -97,6 +101,7 @@ function TasksPage() {
       setModalOpen(false);
       setEditingTask(null);
       await loadTasks();
+      refreshNotifications?.();
     } catch (err) {
       toast.error(getErrorMessage(err, 'Unable to save task'));
     } finally {
@@ -114,6 +119,7 @@ function TasksPage() {
           : 'Task reopened as pending'
       );
       await loadTasks();
+      refreshNotifications?.();
     } catch (err) {
       toast.error(getErrorMessage(err, 'Failed to update task status'));
     } finally {
@@ -129,6 +135,7 @@ function TasksPage() {
       toast.success('Task deleted');
       setDeletingTask(null);
       await loadTasks();
+      refreshNotifications?.();
     } catch (err) {
       toast.error(getErrorMessage(err, 'Failed to delete task'));
     } finally {
@@ -204,19 +211,17 @@ function TasksPage() {
           </Button>
         </Card>
       ) : tasks.length === 0 ? (
-        <Card className="text-center py-10">
-          <ClipboardList className="h-10 w-10 text-slate-300 mx-auto mb-3" />
-          <h3 className="text-base font-semibold text-slate-800">
-            No matching tasks found
-          </h3>
-          <p className="text-xs text-slate-500 mt-1 mb-4">
-            Create your first task or adjust your search and filter criteria.
-          </p>
-          <Button size="sm" onClick={handleOpenCreate}>
-            <Plus className="h-4 w-4" />
-            Create Task
-          </Button>
-        </Card>
+        <EmptyState
+          icon={ClipboardList}
+          title="No matching tasks found"
+          description="Create your first task or adjust your search and filter criteria."
+          action={
+            <Button size="sm" onClick={handleOpenCreate}>
+              <Plus className="h-4 w-4" />
+              Create Task
+            </Button>
+          }
+        />
       ) : (
         <TaskTable
           tasks={tasks}

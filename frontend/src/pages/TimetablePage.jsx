@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useOutletContext } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import {
   CalendarDays,
@@ -11,6 +12,7 @@ import {
 import { Badge, Button, Card, ConfirmModal } from '../components/common';
 import WeeklyGrid from '../components/timetable/WeeklyGrid';
 import SessionModal from '../components/timetable/SessionModal';
+import useAuth from '../hooks/useAuth';
 import { fetchSubjects } from '../services/subjectService';
 import {
   createSession,
@@ -28,6 +30,10 @@ import {
 import { formatShortDate, getErrorMessage } from '../utils/formatters';
 
 function TimetablePage() {
+  const { user } = useAuth();
+  const outletContext = useOutletContext();
+  const refreshNotifications = outletContext?.refreshNotifications;
+
   const [anchorDate, setAnchorDate] = useState(() => new Date());
   const [sessions, setSessions] = useState([]);
   const [upcoming, setUpcoming] = useState([]);
@@ -101,6 +107,7 @@ function TimetablePage() {
       setModalOpen(false);
       setEditingSession(null);
       await loadTimetable();
+      refreshNotifications?.();
     } catch (err) {
       toast.error(getErrorMessage(err, 'Unable to save study session'));
     } finally {
@@ -116,6 +123,7 @@ function TimetablePage() {
       toast.success('Study session deleted');
       setDeletingSession(null);
       await loadTimetable();
+      refreshNotifications?.();
     } catch (err) {
       toast.error(getErrorMessage(err, 'Failed to delete session'));
     } finally {
@@ -189,6 +197,7 @@ function TimetablePage() {
           weekDays={weekDays}
           sessions={sessions}
           canCreate
+          compact={Boolean(user?.preferences?.compactView)}
           onAddForDate={handleOpenCreate}
           onEdit={handleOpenEdit}
           onDelete={setDeletingSession}
