@@ -17,11 +17,13 @@ import WeeklyProductivityCard from '../components/dashboard/WeeklyProductivityCa
 import RecentActivityCard from '../components/dashboard/RecentActivityCard';
 import useAuth from '../hooks/useAuth';
 import { fetchDashboardSummary } from '../services/dashboardService';
+import { fetchUpcomingSessions } from '../services/timetableService';
 import { getErrorMessage } from '../utils/formatters';
 
 function DashboardPage() {
   const { user } = useAuth();
   const [dashboard, setDashboard] = useState(null);
+  const [upcomingSessions, setUpcomingSessions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -29,8 +31,12 @@ function DashboardPage() {
     setLoading(true);
     setError('');
     try {
-      const data = await fetchDashboardSummary();
+      const [data, upcoming] = await Promise.all([
+        fetchDashboardSummary(),
+        fetchUpcomingSessions(3),
+      ]);
       setDashboard(data);
+      setUpcomingSessions(upcoming);
     } catch (err) {
       setError(getErrorMessage(err, 'Failed to load dashboard summary'));
     } finally {
@@ -145,7 +151,10 @@ function DashboardPage() {
 
       {/* Schedule, Weekly Productivity & Activity Feed */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <TodayScheduleCard sessions={dashboard?.todaySchedule || []} />
+        <TodayScheduleCard
+          sessions={dashboard?.todaySchedule || []}
+          upcomingSessions={upcomingSessions}
+        />
         <WeeklyProductivityCard
           weeklyProductivity={dashboard?.weeklyProductivity || []}
         />

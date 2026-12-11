@@ -1,12 +1,15 @@
 import { Link } from 'react-router-dom';
 import { CalendarDays, Clock } from 'lucide-react';
 import { Badge, Button, Card } from '../common';
+import { formatShortDate } from '../../utils/formatters';
 
-function TodayScheduleCard({ sessions = [] }) {
+function TodayScheduleCard({ sessions = [], upcomingSessions = [] }) {
+  const nextUpcoming = upcomingSessions.slice(0, 3);
+
   return (
     <Card
       title="Today's Study Schedule"
-      subtitle="Planned study blocks for today"
+      subtitle="Planned study blocks for today and upcoming days"
       action={
         <Link
           to="/timetable"
@@ -18,12 +21,12 @@ function TodayScheduleCard({ sessions = [] }) {
       hover
     >
       {sessions.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/70 py-8 px-4 text-center">
-          <CalendarDays className="h-8 w-8 text-slate-400 mb-2" />
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/70 py-6 px-4 text-center">
+          <CalendarDays className="h-7 w-7 text-slate-400 mb-2" />
           <p className="text-sm font-medium text-slate-700">
             No sessions scheduled for today
           </p>
-          <p className="text-xs text-slate-500 mt-0.5 mb-4">
+          <p className="text-xs text-slate-500 mt-0.5 mb-3">
             Plan focused study blocks in your weekly timetable.
           </p>
           <Link to="/timetable">
@@ -67,6 +70,29 @@ function TodayScheduleCard({ sessions = [] }) {
             );
           })}
         </ul>
+      )}
+
+      {nextUpcoming.length > 0 && (
+        <div className="mt-4 pt-3.5 border-t border-slate-100">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
+            Next Upcoming
+          </p>
+          <ul className="space-y-1.5">
+            {nextUpcoming.map((item) => (
+              <li
+                key={item._id}
+                className="flex items-center justify-between gap-2 text-xs text-slate-600"
+              >
+                <span className="truncate font-medium text-slate-700">
+                  {item.title}
+                </span>
+                <span className="shrink-0 text-slate-400">
+                  {formatShortDate(item.date)} • {item.startTime}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </Card>
   );

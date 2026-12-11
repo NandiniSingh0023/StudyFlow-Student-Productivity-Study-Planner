@@ -1,13 +1,29 @@
-import { useState } from 'react';
-import { Outlet, useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Sidebar from '../components/layout/Sidebar';
 import TopNavbar from '../components/layout/TopNavbar';
 import useAuth from '../hooks/useAuth';
+import { fetchDashboardNotifications } from '../services/dashboardService';
 
-function DashboardLayout({ notifications = [] }) {
+function DashboardLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [notifications, setNotifications] = useState([]);
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const refreshNotifications = useCallback(async () => {
+    try {
+      const items = await fetchDashboardNotifications();
+      setNotifications(items);
+    } catch {
+      // Non-blocking: navbar keeps previous notifications if request fails
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshNotifications();
+  }, [refreshNotifications, location.pathname]);
 
   const handleLogout = async () => {
     await logout();
@@ -32,7 +48,7 @@ function DashboardLayout({ notifications = [] }) {
 
         <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-7xl">
-            <Outlet />
+            <Outlet context={{ refreshNotifications }} />
           </div>
         </main>
       </div>
