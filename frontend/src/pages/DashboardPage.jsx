@@ -12,6 +12,9 @@ import {
 import { Button, Card } from '../components/common';
 import KpiCard from '../components/dashboard/KpiCard';
 import CompletionProgressCard from '../components/dashboard/CompletionProgressCard';
+import TodayScheduleCard from '../components/dashboard/TodayScheduleCard';
+import WeeklyProductivityCard from '../components/dashboard/WeeklyProductivityCard';
+import RecentActivityCard from '../components/dashboard/RecentActivityCard';
 import useAuth from '../hooks/useAuth';
 import { fetchDashboardSummary } from '../services/dashboardService';
 import { getErrorMessage } from '../utils/formatters';
@@ -139,6 +142,16 @@ function DashboardPage() {
         completedTasks={summary.completedTasks}
         totalTasks={summary.totalTasks}
       />
+
+      {/* Schedule, Weekly Productivity & Activity Feed */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <TodayScheduleCard sessions={dashboard?.todaySchedule || []} />
+        <WeeklyProductivityCard
+          weeklyProductivity={dashboard?.weeklyProductivity || []}
+        />
+      </div>
+
+      <RecentActivityCard activities={dashboard?.recentActivities || []} />
     </div>
   );
 }
