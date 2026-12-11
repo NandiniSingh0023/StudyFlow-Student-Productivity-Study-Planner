@@ -1,12 +1,17 @@
 import { Link } from 'react-router-dom';
 import { BarChart3 } from 'lucide-react';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
 import { Card } from '../common';
 
 function WeeklyProductivityCard({ weeklyProductivity = [] }) {
-  const maxTasks = Math.max(
-    1,
-    ...weeklyProductivity.map((entry) => entry.completedTasks || 0)
-  );
   const totalCompletedWeek = weeklyProductivity.reduce(
     (sum, entry) => sum + (entry.completedTasks || 0),
     0
@@ -30,36 +35,49 @@ function WeeklyProductivityCard({ weeklyProductivity = [] }) {
       }
       hover
     >
-      <div className="grid grid-cols-7 gap-2 pt-2 items-end h-40">
-        {weeklyProductivity.map((entry) => {
-          const heightPct =
-            entry.completedTasks > 0
-              ? Math.max(14, Math.round((entry.completedTasks / maxTasks) * 100))
-              : 6;
-
-          return (
-            <div
-              key={entry.date}
-              className="flex flex-col items-center justify-end h-full gap-1.5"
-              title={`${entry.day}: ${entry.completedTasks} tasks, ${entry.studyHours}h`}
-            >
-              <span className="text-[11px] font-semibold text-slate-500">
-                {entry.completedTasks}
-              </span>
-              <div className="w-full max-w-[34px] flex-1 flex items-end rounded-lg bg-slate-100 p-1">
-                <div
-                  className={`w-full rounded-md transition-all duration-300 ${
-                    entry.completedTasks > 0 ? 'bg-brand-600' : 'bg-slate-200'
-                  }`}
-                  style={{ height: `${heightPct}%` }}
-                />
-              </div>
-              <span className="text-[11px] font-medium text-slate-500">
-                {entry.day}
-              </span>
-            </div>
-          );
-        })}
+      <div className="h-52 w-full">
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart
+            data={weeklyProductivity}
+            margin={{ top: 8, right: 8, left: -20, bottom: 0 }}
+          >
+            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+            <XAxis
+              dataKey="day"
+              tick={{ fill: '#64748b', fontSize: 12 }}
+              axisLine={{ stroke: '#e2e8f0' }}
+              tickLine={false}
+            />
+            <YAxis
+              allowDecimals={false}
+              tick={{ fill: '#64748b', fontSize: 11 }}
+              axisLine={false}
+              tickLine={false}
+            />
+            <Tooltip
+              contentStyle={{
+                borderRadius: '12px',
+                border: '1px solid #e2e8f0',
+                boxShadow: '0 10px 25px -5px rgb(15 23 42 / 0.08)',
+                fontSize: '12px',
+              }}
+            />
+            <Bar
+              dataKey="studyHours"
+              name="Study Hours"
+              fill="#2563EB"
+              radius={[5, 5, 0, 0]}
+              barSize={14}
+            />
+            <Bar
+              dataKey="completedTasks"
+              name="Tasks Done"
+              fill="#10B981"
+              radius={[5, 5, 0, 0]}
+              barSize={14}
+            />
+          </BarChart>
+        </ResponsiveContainer>
       </div>
     </Card>
   );
