@@ -10,6 +10,9 @@ import { Button, Card } from '../components/common';
 import KpiCard from '../components/dashboard/KpiCard';
 import WeeklyActivityChart from '../components/analytics/WeeklyActivityChart';
 import TaskStatusPie from '../components/analytics/TaskStatusPie';
+import SubjectProgressBar from '../components/analytics/SubjectProgressBar';
+import DailyProductivityChart from '../components/analytics/DailyProductivityChart';
+import MonthlyTrendChart from '../components/analytics/MonthlyTrendChart';
 import {
   fetchAnalyticsOverview,
   fetchProductivityTrends,
@@ -125,6 +128,13 @@ function AnalyticsPage() {
         <WeeklyActivityChart data={overview?.weeklyStudyActivity || []} />
         <TaskStatusPie breakdown={breakdown} />
       </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <SubjectProgressBar subjects={subjects} />
+        <MonthlyTrendChart data={trends?.monthlyCompletion || []} />
+      </div>
+
+      <DailyProductivityChart data={trends?.dailyProductivity || []} />
     </div>
   );
 }
