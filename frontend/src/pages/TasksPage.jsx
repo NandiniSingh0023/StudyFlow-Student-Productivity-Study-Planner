@@ -1,12 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { ClipboardList, Plus, RefreshCw } from 'lucide-react';
-import { Badge, Button, Card } from '../components/common';
+import { Badge, Button, Card, ConfirmModal } from '../components/common';
 import TaskFilters from '../components/tasks/TaskFilters';
 import TaskTable from '../components/tasks/TaskTable';
 import TaskModal from '../components/tasks/TaskModal';
 import useDebounce from '../hooks/useDebounce';
-import { createTask, fetchTasks, updateTask } from '../services/taskService';
+import {
+  createTask,
+  deleteTask,
+  fetchTasks,
+  toggleTaskCompletion,
+  updateTask,
+} from '../services/taskService';
 import { getErrorMessage } from '../utils/formatters';
 
 function TasksPage() {
@@ -14,10 +20,15 @@ function TasksPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // Modal state
+  // Create/Edit modal state
   const [modalOpen, setModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
   const [saving, setSaving] = useState(false);
+
+  // Toggle & Delete state
+  const [togglingId, setTogglingId] = useState(null);
+  const [deletingTask, setDeletingTask] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   // Filter and sort state
   const [search, setSearch] = useState('');
@@ -80,6 +91,38 @@ function TasksPage() {
       toast.error(getErrorMessage(err, 'Unable to save task'));
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleToggleComplete = async (task) => {
+    setTogglingId(task._id);
+    try {
+      const updated = await toggleTaskCompletion(task._id);
+      toast.success(
+        updated.status === 'completed'
+          ? 'Task marked as completed'
+          : 'Task reopened as pending'
+      );
+      await loadTasks();
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Failed to update task status'));
+    } finally {
+      setTogglingId(null);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deletingTask) return;
+    setDeleting(true);
+    try {
+      await deleteTask(deletingTask._id);
+      toast.success('Task deleted');
+      setDeletingTask(null);
+      await loadTasks();
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Failed to delete task'));
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -164,7 +207,13 @@ function TasksPage() {
           </Button>
         </Card>
       ) : (
-        <TaskTable tasks={tasks} onEdit={handleOpenEdit} />
+        <TaskTable
+          tasks={tasks}
+          onEdit={handleOpenEdit}
+          onDelete={setDeletingTask}
+          onToggleComplete={handleToggleComplete}
+          togglingId={togglingId}
+        />
       )}
 
       <TaskModal
@@ -176,6 +225,20 @@ function TasksPage() {
         onSubmit={handleSaveTask}
         initialTask={editingTask}
         isSaving={saving}
+      />
+
+      <ConfirmModal
+        isOpen={Boolean(deletingTask)}
+        onClose={() => setDeletingTask(null)}
+        onConfirm={handleConfirmDelete}
+        title="Delete Task"
+        message={
+          deletingTask
+            ? `Are you sure you want to delete "${deletingTask.title}"? This action cannot be undone.`
+            : ''
+        }
+        confirmLabel="Delete Task"
+        isProcessing={deleting}
       />
     </div>
   );
