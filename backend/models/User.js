@@ -32,6 +32,40 @@ const userSchema = new mongoose.Schema(
       enum: ['student', 'admin'],
       default: 'student',
     },
+    semester: {
+      type: String,
+      trim: true,
+      maxlength: [40, 'Semester label cannot exceed 40 characters'],
+      default: '',
+    },
+    bio: {
+      type: String,
+      trim: true,
+      maxlength: [200, 'Bio cannot exceed 200 characters'],
+      default: '',
+    },
+    preferences: {
+      dailyStudyGoalHours: {
+        type: Number,
+        min: [1, 'Daily study goal must be at least 1 hour'],
+        max: [16, 'Daily study goal cannot exceed 16 hours'],
+        default: 4,
+      },
+      dailyTaskGoal: {
+        type: Number,
+        min: [1, 'Daily task goal must be at least 1'],
+        max: [50, 'Daily task goal cannot exceed 50'],
+        default: 5,
+      },
+      overdueAlerts: {
+        type: Boolean,
+        default: true,
+      },
+      compactView: {
+        type: Boolean,
+        default: false,
+      },
+    },
   },
   {
     timestamps: true,
