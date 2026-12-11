@@ -10,15 +10,20 @@ import {
 } from 'lucide-react';
 import { Badge, Button, Card, ConfirmModal } from '../components/common';
 import WeeklyGrid from '../components/timetable/WeeklyGrid';
+import SessionModal from '../components/timetable/SessionModal';
+import { fetchSubjects } from '../services/subjectService';
 import {
+  createSession,
   deleteSession,
   fetchSessions,
   fetchUpcomingSessions,
+  updateSession,
 } from '../services/timetableService';
 import {
   addDays,
   formatWeekRangeLabel,
   getWeekDays,
+  toLocalIsoDate,
 } from '../utils/dateUtils';
 import { formatShortDate, getErrorMessage } from '../utils/formatters';
 
@@ -26,8 +31,15 @@ function TimetablePage() {
   const [anchorDate, setAnchorDate] = useState(() => new Date());
   const [sessions, setSessions] = useState([]);
   const [upcoming, setUpcoming] = useState([]);
+  const [subjects, setSubjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  // Modal state
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingSession, setEditingSession] = useState(null);
+  const [defaultDate, setDefaultDate] = useState('');
+  const [saving, setSaving] = useState(false);
 
   const [deletingSession, setDeletingSession] = useState(null);
   const [deleting, setDeleting] = useState(false);
@@ -56,6 +68,45 @@ function TimetablePage() {
   useEffect(() => {
     loadTimetable();
   }, [loadTimetable]);
+
+  useEffect(() => {
+    fetchSubjects()
+      .then(setSubjects)
+      .catch(() => {
+        // Non-blocking; SessionModal prompts if empty
+      });
+  }, []);
+
+  const handleOpenCreate = (isoDate = toLocalIsoDate(new Date())) => {
+    setEditingSession(null);
+    setDefaultDate(isoDate);
+    setModalOpen(true);
+  };
+
+  const handleOpenEdit = (session) => {
+    setEditingSession(session);
+    setModalOpen(true);
+  };
+
+  const handleSaveSession = async (payload) => {
+    setSaving(true);
+    try {
+      if (editingSession) {
+        await updateSession(editingSession._id, payload);
+        toast.success('Study session updated');
+      } else {
+        await createSession(payload);
+        toast.success('Study session scheduled');
+      }
+      setModalOpen(false);
+      setEditingSession(null);
+      await loadTimetable();
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Unable to save study session'));
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const handleConfirmDelete = async () => {
     if (!deletingSession) return;
@@ -112,7 +163,7 @@ function TimetablePage() {
             </button>
           </div>
 
-          <Button size="md" disabled title="Session modal arrives in Commit #38">
+          <Button size="md" onClick={() => handleOpenCreate()}>
             <Plus className="h-4 w-4" />
             Schedule Session
           </Button>
@@ -137,6 +188,9 @@ function TimetablePage() {
         <WeeklyGrid
           weekDays={weekDays}
           sessions={sessions}
+          canCreate
+          onAddForDate={handleOpenCreate}
+          onEdit={handleOpenEdit}
           onDelete={setDeletingSession}
         />
       )}
@@ -183,6 +237,19 @@ function TimetablePage() {
           </div>
         )}
       </Card>
+
+      <SessionModal
+        isOpen={modalOpen}
+        onClose={() => {
+          setModalOpen(false);
+          setEditingSession(null);
+        }}
+        onSubmit={handleSaveSession}
+        initialSession={editingSession}
+        defaultDate={defaultDate}
+        subjects={subjects}
+        isSaving={saving}
+      />
 
       <ConfirmModal
         isOpen={Boolean(deletingSession)}
