@@ -10,6 +10,7 @@ process.env.JWT_EXPIRES_IN = '1d';
 
 const { default: app } = await import('../server.js');
 const { default: User } = await import('../models/User.js');
+const { default: Activity } = await import('../models/Activity.js');
 
 let mongoServer;
 
@@ -20,7 +21,7 @@ describe('Authentication & Protected Routes API', () => {
   });
 
   beforeEach(async () => {
-    await User.deleteMany({});
+    await Promise.all([User.deleteMany({}), Activity.deleteMany({})]);
   });
 
   after(async () => {
@@ -150,6 +151,13 @@ describe('Authentication & Protected Routes API', () => {
         .set('Authorization', `Bearer ${token}`);
       assert.equal(logoutRes.status, 200);
       assert.equal(logoutRes.body.success, true);
+
+      const activities = await Activity.find({
+        userId: regRes.body.data.user._id,
+      }).sort({ createdAt: 1 });
+      assert.equal(activities.length, 2);
+      assert.equal(activities[0].action, 'AUTH_REGISTERED');
+      assert.equal(activities[1].action, 'AUTH_LOGOUT');
     });
   });
 });

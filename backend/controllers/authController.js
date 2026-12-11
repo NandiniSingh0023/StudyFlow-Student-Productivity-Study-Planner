@@ -1,4 +1,5 @@
 import User from '../models/User.js';
+import { logActivity } from '../services/activityService.js';
 import ApiError from '../utils/ApiError.js';
 import asyncHandler from '../utils/asyncHandler.js';
 import generateToken from '../utils/generateToken.js';
@@ -25,6 +26,12 @@ export const register = asyncHandler(async (req, res) => {
 
   const token = generateToken(user);
 
+  await logActivity({
+    userId: user._id,
+    action: 'AUTH_REGISTERED',
+    description: 'Created StudyFlow student account',
+  });
+
   res.status(201).json({
     success: true,
     message: 'Student account registered successfully',
@@ -48,6 +55,12 @@ export const login = asyncHandler(async (req, res) => {
   }
 
   const token = generateToken(user);
+
+  await logActivity({
+    userId: user._id,
+    action: 'AUTH_LOGIN',
+    description: 'Signed in to StudyFlow',
+  });
 
   res.status(200).json({
     success: true,
@@ -74,7 +87,13 @@ export const getMe = asyncHandler(async (req, res) => {
 // @desc    Logout current user session
 // @route   POST /api/auth/logout
 // @access  Private
-export const logout = asyncHandler(async (_req, res) => {
+export const logout = asyncHandler(async (req, res) => {
+  await logActivity({
+    userId: req.user._id,
+    action: 'AUTH_LOGOUT',
+    description: 'Signed out of StudyFlow',
+  });
+
   res.status(200).json({
     success: true,
     message: 'Logged out successfully',
