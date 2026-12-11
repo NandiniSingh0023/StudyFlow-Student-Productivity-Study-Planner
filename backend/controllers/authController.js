@@ -34,3 +34,49 @@ export const register = asyncHandler(async (req, res) => {
     },
   });
 });
+
+// @desc    Authenticate student and return JWT
+// @route   POST /api/auth/login
+// @access  Public
+export const login = asyncHandler(async (req, res) => {
+  const { email, password } = req.body;
+  const normalizedEmail = email.toLowerCase().trim();
+
+  const user = await User.findOne({ email: normalizedEmail }).select('+password');
+  if (!user || !(await user.comparePassword(password))) {
+    throw new ApiError(401, 'Invalid email or password');
+  }
+
+  const token = generateToken(user);
+
+  res.status(200).json({
+    success: true,
+    message: 'Login successful',
+    data: {
+      token,
+      user: user.toJSON(),
+    },
+  });
+});
+
+// @desc    Get currently authenticated student profile
+// @route   GET /api/auth/me
+// @access  Private
+export const getMe = asyncHandler(async (req, res) => {
+  res.status(200).json({
+    success: true,
+    data: {
+      user: req.user,
+    },
+  });
+});
+
+// @desc    Logout current user session
+// @route   POST /api/auth/logout
+// @access  Private
+export const logout = asyncHandler(async (_req, res) => {
+  res.status(200).json({
+    success: true,
+    message: 'Logged out successfully',
+  });
+});
