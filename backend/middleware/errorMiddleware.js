@@ -7,11 +7,19 @@ export const notFound = (req, _res, next) => {
 export const errorHandler = (err, _req, res, _next) => {
   let statusCode = err.statusCode || 500;
   let message = err.message || 'Internal server error';
-  const errors = err.errors || undefined;
+  let errors = err.errors || undefined;
 
-  if (err.name === 'ValidationError') {
+  if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
     statusCode = 400;
-    message = 'Validation failed';
+    message = 'Invalid JSON request payload';
+  } else if (err.name === 'ValidationError') {
+    statusCode = 400;
+    const fieldErrors = Object.values(err.errors || {}).map((e) => ({
+      field: e.path,
+      message: e.message,
+    }));
+    message = fieldErrors[0]?.message || 'Validation failed';
+    errors = fieldErrors.length > 0 ? fieldErrors : errors;
   } else if (err.name === 'CastError') {
     statusCode = 400;
     message = 'Invalid resource identifier';

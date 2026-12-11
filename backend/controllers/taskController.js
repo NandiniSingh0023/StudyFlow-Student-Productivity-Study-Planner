@@ -3,6 +3,7 @@ import Task from '../models/Task.js';
 import { logActivity } from '../services/activityService.js';
 import ApiError from '../utils/ApiError.js';
 import asyncHandler from '../utils/asyncHandler.js';
+import { verifySubjectOwnership } from '../utils/ownership.js';
 
 const PRIORITY_RANK = {
   high: 3,
@@ -12,18 +13,6 @@ const PRIORITY_RANK = {
 
 function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-async function verifySubjectOwnership(subjectId, userId) {
-  if (!subjectId) return null;
-  const SubjectModel = mongoose.models.Subject;
-  if (!SubjectModel) return subjectId;
-
-  const subject = await SubjectModel.findOne({ _id: subjectId, userId }).lean();
-  if (!subject) {
-    throw new ApiError(404, 'Selected subject was not found');
-  }
-  return subject._id;
 }
 
 // @desc    Create a new study task

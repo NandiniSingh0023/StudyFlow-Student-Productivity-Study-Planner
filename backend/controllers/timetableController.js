@@ -1,8 +1,8 @@
 import StudySession, { timeStringToMinutes } from '../models/StudySession.js';
-import Subject from '../models/Subject.js';
 import { logActivity } from '../services/activityService.js';
 import ApiError from '../utils/ApiError.js';
 import asyncHandler from '../utils/asyncHandler.js';
+import { verifySubjectOwnership } from '../utils/ownership.js';
 
 function parseCalendarDate(value, mode = 'noon') {
   if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}/.test(value)) {
@@ -17,14 +17,6 @@ function parseCalendarDate(value, mode = 'noon') {
   else if (mode === 'end') parsed.setHours(23, 59, 59, 999);
   else parsed.setHours(12, 0, 0, 0);
   return parsed;
-}
-
-async function verifySubjectOwnership(subjectId, userId) {
-  const subject = await Subject.findOne({ _id: subjectId, userId }).lean();
-  if (!subject) {
-    throw new ApiError(404, 'Selected subject was not found');
-  }
-  return subject._id;
 }
 
 function assertValidTimeRange(startTime, endTime) {

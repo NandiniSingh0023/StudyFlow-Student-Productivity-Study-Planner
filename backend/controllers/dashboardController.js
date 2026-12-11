@@ -20,7 +20,10 @@ export const getDashboardSummary = asyncHandler(async (req, res) => {
 // @route   GET /api/dashboard/notifications
 // @access  Private
 export const getDashboardNotifications = asyncHandler(async (req, res) => {
-  const notifications = await getNotificationsData(req.user._id);
+  const notifications = await getNotificationsData(
+    req.user._id,
+    req.user.preferences
+  );
 
   res.status(200).json({
     success: true,

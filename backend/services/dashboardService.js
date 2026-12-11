@@ -1,43 +1,15 @@
 import mongoose from 'mongoose';
 import { getRecentActivities } from './activityService.js';
-
-function getStartAndEndOfDay(referenceDate = new Date()) {
-  const start = new Date(referenceDate);
-  start.setHours(0, 0, 0, 0);
-
-  const end = new Date(referenceDate);
-  end.setHours(23, 59, 59, 999);
-
-  return { start, end };
-}
-
-function buildEmptyWeekDays(referenceDate = new Date()) {
-  const days = [];
-  for (let offset = 6; offset >= 0; offset -= 1) {
-    const date = new Date(referenceDate);
-    date.setHours(0, 0, 0, 0);
-    date.setDate(date.getDate() - offset);
-    const isoDate = date.toISOString().slice(0, 10);
-    days.push({
-      date: isoDate,
-      day: date.toLocaleDateString('en-US', { weekday: 'short' }),
-      completedTasks: 0,
-      studyHours: 0,
-    });
-  }
-  return days;
-}
-
-function calculateDurationHours(startTime = '00:00', endTime = '00:00') {
-  const [sh, sm] = startTime.split(':').map(Number);
-  const [eh, em] = endTime.split(':').map(Number);
-  const diffMinutes = (eh * 60 + em) - (sh * 60 + sm);
-  return diffMinutes > 0 ? Number((diffMinutes / 60).toFixed(2)) : 0;
-}
+import {
+  buildDailyBuckets,
+  calculateSessionHours,
+  getDayBounds,
+  toLocalDateKey,
+} from '../utils/dateHelpers.js';
 
 export async function getDashboardData(userId) {
   const now = new Date();
-  const { start: todayStart, end: todayEnd } = getStartAndEndOfDay(now);
+  const { start: todayStart, end: todayEnd } = getDayBounds(now);
 
   const weekStart = new Date(todayStart);
   weekStart.setDate(weekStart.getDate() - 6);
@@ -54,7 +26,7 @@ export async function getDashboardData(userId) {
   };
 
   let todaySchedule = [];
-  const weeklyProductivity = buildEmptyWeekDays(now);
+  const weeklyProductivity = buildDailyBuckets(7, now);
   const weekMap = new Map(weeklyProductivity.map((entry) => [entry.date, entry]));
 
   if (TaskModel) {
@@ -90,8 +62,7 @@ export async function getDashboardData(userId) {
 
     for (const item of completedInWeek) {
       if (!item.completedAt) continue;
-      const key = new Date(item.completedAt).toISOString().slice(0, 10);
-      const bucket = weekMap.get(key);
+      const bucket = weekMap.get(toLocalDateKey(item.completedAt));
       if (bucket) {
         bucket.completedTasks += 1;
       }
@@ -121,13 +92,12 @@ export async function getDashboardData(userId) {
     todaySchedule = todaysDocs;
 
     for (const session of weekSessions) {
-      const key = new Date(session.date).toISOString().slice(0, 10);
-      const bucket = weekMap.get(key);
+      const bucket = weekMap.get(toLocalDateKey(session.date));
       if (bucket) {
         bucket.studyHours = Number(
           (
             bucket.studyHours +
-            calculateDurationHours(session.startTime, session.endTime)
+            calculateSessionHours(session.startTime, session.endTime)
           ).toFixed(2)
         );
       }
@@ -144,9 +114,9 @@ export async function getDashboardData(userId) {
   };
 }
 
-export async function getNotificationsData(userId) {
+export async function getNotificationsData(userId, preferences = {}) {
   const now = new Date();
-  const { start: todayStart, end: todayEnd } = getStartAndEndOfDay(now);
+  const { start: todayStart, end: todayEnd } = getDayBounds(now);
   const currentTime = `${String(now.getHours()).padStart(2, '0')}:${String(
     now.getMinutes()
   ).padStart(2, '0')}`;
@@ -154,8 +124,9 @@ export async function getNotificationsData(userId) {
   const notifications = [];
   const TaskModel = mongoose.models.Task || null;
   const StudySessionModel = mongoose.models.StudySession || null;
+  const showOverdue = preferences?.overdueAlerts !== false;
 
-  if (TaskModel) {
+  if (TaskModel && showOverdue) {
     const overdueTasks = await TaskModel.find({
       userId,
       status: { $ne: 'completed' },

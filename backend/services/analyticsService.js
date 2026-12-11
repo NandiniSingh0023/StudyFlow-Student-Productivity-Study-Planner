@@ -1,46 +1,12 @@
-import StudySession, { timeStringToMinutes } from '../models/StudySession.js';
+import StudySession from '../models/StudySession.js';
 import Subject from '../models/Subject.js';
 import Task from '../models/Task.js';
-
-function toLocalDateKey(dateInput) {
-  const date = new Date(dateInput);
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
-
-function getDayBounds(dateInput = new Date()) {
-  const start = new Date(dateInput);
-  start.setHours(0, 0, 0, 0);
-  const end = new Date(dateInput);
-  end.setHours(23, 59, 59, 999);
-  return { start, end };
-}
-
-function getSessionHours(session) {
-  const startMins = timeStringToMinutes(session.startTime);
-  const endMins = timeStringToMinutes(session.endTime);
-  if (startMins === null || endMins === null || endMins <= startMins) return 0;
-  return Number(((endMins - startMins) / 60).toFixed(2));
-}
-
-function buildDailyBuckets(daysCount, referenceDate = new Date()) {
-  const buckets = [];
-  for (let offset = daysCount - 1; offset >= 0; offset -= 1) {
-    const date = new Date(referenceDate);
-    date.setHours(12, 0, 0, 0);
-    date.setDate(date.getDate() - offset);
-    buckets.push({
-      date: toLocalDateKey(date),
-      day: date.toLocaleDateString('en-US', { weekday: 'short' }),
-      label: date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-      completedTasks: 0,
-      studyHours: 0,
-    });
-  }
-  return buckets;
-}
+import {
+  buildDailyBuckets,
+  calculateSessionHours,
+  getDayBounds,
+  toLocalDateKey,
+} from '../utils/dateHelpers.js';
 
 export async function getAnalyticsOverview(userId) {
   const now = new Date();
@@ -94,7 +60,10 @@ export async function getAnalyticsOverview(userId) {
     const bucket = bucketMap.get(toLocalDateKey(session.date));
     if (bucket) {
       bucket.studyHours = Number(
-        (bucket.studyHours + getSessionHours(session)).toFixed(2)
+        (
+          bucket.studyHours +
+          calculateSessionHours(session.startTime, session.endTime)
+        ).toFixed(2)
       );
     }
   }
@@ -156,7 +125,12 @@ export async function getSubjectProgressAnalytics(userId) {
   for (const session of sessions) {
     const key = String(session.subjectId);
     const prev = hoursMap.get(key) || 0;
-    hoursMap.set(key, Number((prev + getSessionHours(session)).toFixed(2)));
+    hoursMap.set(
+      key,
+      Number(
+        (prev + calculateSessionHours(session.startTime, session.endTime)).toFixed(2)
+      )
+    );
   }
 
   const subjectAnalytics = subjects.map((subject) => {
@@ -203,11 +177,9 @@ export async function getProductivityTrends(userId) {
   const now = new Date();
   const { start: todayStart, end: todayEnd } = getDayBounds(now);
 
-  // 14-day daily productivity window
   const fourteenDaysAgo = new Date(todayStart);
   fourteenDaysAgo.setDate(fourteenDaysAgo.getDate() - 13);
 
-  // 6-month completion trend window
   const sixMonthsStart = new Date(now.getFullYear(), now.getMonth() - 5, 1, 0, 0, 0, 0);
 
   const [recentCompleted, recentSessions, monthlyTasks] = await Promise.all([
@@ -248,7 +220,10 @@ export async function getProductivityTrends(userId) {
     const bucket = dailyMap.get(toLocalDateKey(session.date));
     if (bucket) {
       bucket.studyHours = Number(
-        (bucket.studyHours + getSessionHours(session)).toFixed(2)
+        (
+          bucket.studyHours +
+          calculateSessionHours(session.startTime, session.endTime)
+        ).toFixed(2)
       );
     }
   }

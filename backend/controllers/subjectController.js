@@ -1,3 +1,4 @@
+import StudySession from '../models/StudySession.js';
 import Subject from '../models/Subject.js';
 import Task from '../models/Task.js';
 import { logActivity } from '../services/activityService.js';
@@ -174,10 +175,13 @@ export const deleteSubject = asyncHandler(async (req, res) => {
     throw new ApiError(404, 'Subject not found');
   }
 
-  await Task.updateMany(
-    { userId: req.user._id, subjectId: subject._id },
-    { $set: { subjectId: null } }
-  );
+  await Promise.all([
+    Task.updateMany(
+      { userId: req.user._id, subjectId: subject._id },
+      { $set: { subjectId: null } }
+    ),
+    StudySession.deleteMany({ userId: req.user._id, subjectId: subject._id }),
+  ]);
 
   await logActivity({
     userId: req.user._id,
