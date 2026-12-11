@@ -3,13 +3,23 @@ import toast from 'react-hot-toast';
 import { BookOpen, Plus, RefreshCw } from 'lucide-react';
 import { Badge, Button, Card, ConfirmModal } from '../components/common';
 import SubjectCard from '../components/subjects/SubjectCard';
-import { deleteSubject, fetchSubjects } from '../services/subjectService';
+import SubjectModal from '../components/subjects/SubjectModal';
+import {
+  createSubject,
+  deleteSubject,
+  fetchSubjects,
+  updateSubject,
+} from '../services/subjectService';
 import { getErrorMessage } from '../utils/formatters';
 
 function SubjectsPage() {
   const [subjects, setSubjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingSubject, setEditingSubject] = useState(null);
+  const [saving, setSaving] = useState(false);
 
   const [deletingSubject, setDeletingSubject] = useState(null);
   const [deleting, setDeleting] = useState(false);
@@ -30,6 +40,36 @@ function SubjectsPage() {
   useEffect(() => {
     loadSubjects();
   }, [loadSubjects]);
+
+  const handleOpenCreate = () => {
+    setEditingSubject(null);
+    setModalOpen(true);
+  };
+
+  const handleOpenEdit = (subject) => {
+    setEditingSubject(subject);
+    setModalOpen(true);
+  };
+
+  const handleSaveSubject = async (payload) => {
+    setSaving(true);
+    try {
+      if (editingSubject) {
+        await updateSubject(editingSubject._id, payload);
+        toast.success('Subject updated successfully');
+      } else {
+        await createSubject(payload);
+        toast.success('Subject added successfully');
+      }
+      setModalOpen(false);
+      setEditingSubject(null);
+      await loadSubjects();
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Unable to save subject'));
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const handleConfirmDelete = async () => {
     if (!deletingSubject) return;
@@ -60,7 +100,7 @@ function SubjectsPage() {
 
         <div className="flex items-center gap-3">
           <Badge variant="neutral">{subjects.length} Subjects</Badge>
-          <Button size="md" disabled title="Subject modal arrives in Commit #33">
+          <Button size="md" onClick={handleOpenCreate}>
             <Plus className="h-4 w-4" />
             Add Subject
           </Button>
@@ -86,9 +126,13 @@ function SubjectsPage() {
           <h3 className="text-base font-semibold text-slate-800">
             No subjects added yet
           </h3>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-slate-500 mt-1 mb-4">
             Add your semester courses to link tasks and track subject-wise completion.
           </p>
+          <Button size="sm" onClick={handleOpenCreate}>
+            <Plus className="h-4 w-4" />
+            Add First Subject
+          </Button>
         </Card>
       ) : (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -96,11 +140,23 @@ function SubjectsPage() {
             <SubjectCard
               key={subject._id}
               subject={subject}
+              onEdit={handleOpenEdit}
               onDelete={setDeletingSubject}
             />
           ))}
         </div>
       )}
+
+      <SubjectModal
+        isOpen={modalOpen}
+        onClose={() => {
+          setModalOpen(false);
+          setEditingSubject(null);
+        }}
+        onSubmit={handleSaveSubject}
+        initialSubject={editingSubject}
+        isSaving={saving}
+      />
 
       <ConfirmModal
         isOpen={Boolean(deletingSubject)}

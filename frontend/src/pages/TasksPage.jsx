@@ -13,10 +13,12 @@ import {
   toggleTaskCompletion,
   updateTask,
 } from '../services/taskService';
+import { fetchSubjects } from '../services/subjectService';
 import { getErrorMessage } from '../utils/formatters';
 
 function TasksPage() {
   const [tasks, setTasks] = useState([]);
+  const [subjects, setSubjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -63,6 +65,14 @@ function TasksPage() {
   useEffect(() => {
     loadTasks();
   }, [loadTasks]);
+
+  useEffect(() => {
+    fetchSubjects()
+      .then(setSubjects)
+      .catch(() => {
+        // Non-blocking: tasks still work without subject options
+      });
+  }, []);
 
   const handleOpenCreate = () => {
     setEditingTask(null);
@@ -173,6 +183,7 @@ function TasksPage() {
         onPriorityChange={setPriority}
         subjectId={subjectId}
         onSubjectChange={setSubjectId}
+        subjects={subjects}
         sortValue={sortValue}
         onSortChange={setSortValue}
         onReset={handleResetFilters}
@@ -224,6 +235,7 @@ function TasksPage() {
         }}
         onSubmit={handleSaveTask}
         initialTask={editingTask}
+        subjects={subjects}
         isSaving={saving}
       />
 
