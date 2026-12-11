@@ -143,3 +143,109 @@ export const getTaskById = asyncHandler(async (req, res) => {
     data: { task },
   });
 });
+
+// @desc    Update task fields and status
+// @route   PUT /api/tasks/:id
+// @access  Private
+export const updateTask = asyncHandler(async (req, res) => {
+  const task = await Task.findOne({ _id: req.params.id, userId: req.user._id });
+  if (!task) {
+    throw new ApiError(404, 'Task not found');
+  }
+
+  const previousStatus = task.status;
+  const { title, description, subjectId, priority, status, dueDate } = req.body;
+
+  if (title !== undefined) task.title = title.trim();
+  if (description !== undefined) task.description = description.trim();
+  if (subjectId !== undefined) {
+    task.subjectId = subjectId
+      ? await verifySubjectOwnership(subjectId, req.user._id)
+      : null;
+  }
+  if (priority !== undefined) task.priority = priority;
+  if (status !== undefined) task.status = status;
+  if (dueDate !== undefined) task.dueDate = dueDate;
+
+  await task.save();
+
+  if (mongoose.models.Subject && task.subjectId) {
+    await task.populate('subjectId', 'name color');
+  }
+
+  let action = 'TASK_UPDATED';
+  let activityDesc = `Updated task "${task.title}"`;
+  if (previousStatus !== 'completed' && task.status === 'completed') {
+    action = 'TASK_COMPLETED';
+    activityDesc = `Completed task "${task.title}"`;
+  } else if (previousStatus === 'completed' && task.status !== 'completed') {
+    action = 'TASK_REOPENED';
+    activityDesc = `Reopened task "${task.title}"`;
+  }
+
+  await logActivity({
+    userId: req.user._id,
+    action,
+    description: activityDesc,
+  });
+
+  res.status(200).json({
+    success: true,
+    message: 'Task updated successfully',
+    data: { task },
+  });
+});
+
+// @desc    Toggle task completion status
+// @route   PATCH /api/tasks/:id/toggle
+// @access  Private
+export const toggleTaskCompletion = asyncHandler(async (req, res) => {
+  const task = await Task.findOne({ _id: req.params.id, userId: req.user._id });
+  if (!task) {
+    throw new ApiError(404, 'Task not found');
+  }
+
+  const completing = task.status !== 'completed';
+  task.status = completing ? 'completed' : 'pending';
+  await task.save();
+
+  if (mongoose.models.Subject && task.subjectId) {
+    await task.populate('subjectId', 'name color');
+  }
+
+  await logActivity({
+    userId: req.user._id,
+    action: completing ? 'TASK_COMPLETED' : 'TASK_REOPENED',
+    description: `${completing ? 'Completed' : 'Reopened'} task "${task.title}"`,
+  });
+
+  res.status(200).json({
+    success: true,
+    message: completing ? 'Task marked as completed' : 'Task marked as pending',
+    data: { task },
+  });
+});
+
+// @desc    Delete task owned by authenticated student
+// @route   DELETE /api/tasks/:id
+// @access  Private
+export const deleteTask = asyncHandler(async (req, res) => {
+  const task = await Task.findOneAndDelete({
+    _id: req.params.id,
+    userId: req.user._id,
+  });
+  if (!task) {
+    throw new ApiError(404, 'Task not found');
+  }
+
+  await logActivity({
+    userId: req.user._id,
+    action: 'TASK_DELETED',
+    description: `Deleted task "${task.title}"`,
+  });
+
+  res.status(200).json({
+    success: true,
+    message: 'Task deleted successfully',
+  });
+});

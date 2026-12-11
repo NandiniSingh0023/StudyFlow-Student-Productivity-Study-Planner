@@ -2,8 +2,11 @@ import express from 'express';
 import { body, param, query } from 'express-validator';
 import {
   createTask,
+  deleteTask,
   getTaskById,
   getTasks,
+  toggleTaskCompletion,
+  updateTask,
 } from '../controllers/taskController.js';
 import { TASK_PRIORITIES, TASK_STATUSES } from '../models/Task.js';
 import { protect } from '../middleware/authMiddleware.js';
@@ -13,36 +16,37 @@ const router = express.Router();
 
 router.use(protect);
 
-const createTaskValidation = [
-  body('title')
-    .trim()
-    .notEmpty()
-    .withMessage('Task title is required')
-    .isLength({ min: 2, max: 120 })
-    .withMessage('Task title must be between 2 and 120 characters'),
-  body('description')
-    .optional()
-    .trim()
-    .isLength({ max: 1000 })
-    .withMessage('Description cannot exceed 1000 characters'),
-  body('subjectId')
-    .optional({ nullable: true, values: 'falsy' })
-    .isMongoId()
-    .withMessage('Invalid subject identifier'),
-  body('priority')
-    .optional()
-    .isIn(TASK_PRIORITIES)
-    .withMessage('Priority must be low, medium, or high'),
-  body('status')
-    .optional()
-    .isIn(TASK_STATUSES)
-    .withMessage('Status must be pending, in-progress, or completed'),
-  body('dueDate')
-    .notEmpty()
-    .withMessage('Due date is required')
-    .isISO8601()
-    .withMessage('Due date must be a valid date'),
-];
+function buildTaskBodyValidation(isUpdate = false) {
+  const titleChain = body('title');
+  const dueDateChain = body('dueDate');
+
+  return [
+    (isUpdate ? titleChain.optional() : titleChain.notEmpty().withMessage('Task title is required'))
+      .trim()
+      .isLength({ min: 2, max: 120 })
+      .withMessage('Task title must be between 2 and 120 characters'),
+    body('description')
+      .optional()
+      .trim()
+      .isLength({ max: 1000 })
+      .withMessage('Description cannot exceed 1000 characters'),
+    body('subjectId')
+      .optional({ nullable: true, values: 'falsy' })
+      .isMongoId()
+      .withMessage('Invalid subject identifier'),
+    body('priority')
+      .optional()
+      .isIn(TASK_PRIORITIES)
+      .withMessage('Priority must be low, medium, or high'),
+    body('status')
+      .optional()
+      .isIn(TASK_STATUSES)
+      .withMessage('Status must be pending, in-progress, or completed'),
+    (isUpdate ? dueDateChain.optional() : dueDateChain.notEmpty().withMessage('Due date is required'))
+      .isISO8601()
+      .withMessage('Due date must be a valid date'),
+  ];
+}
 
 const listTasksValidation = [
   query('status')
@@ -74,8 +78,19 @@ const taskIdValidation = [
 router
   .route('/')
   .get(listTasksValidation, validateRequest, getTasks)
-  .post(createTaskValidation, validateRequest, createTask);
+  .post(buildTaskBodyValidation(false), validateRequest, createTask);
 
-router.get('/:id', taskIdValidation, validateRequest, getTaskById);
+router
+  .route('/:id')
+  .get(taskIdValidation, validateRequest, getTaskById)
+  .put(taskIdValidation, buildTaskBodyValidation(true), validateRequest, updateTask)
+  .delete(taskIdValidation, validateRequest, deleteTask);
+
+router.patch(
+  '/:id/toggle',
+  taskIdValidation,
+  validateRequest,
+  toggleTaskCompletion
+);
 
 export default router;
