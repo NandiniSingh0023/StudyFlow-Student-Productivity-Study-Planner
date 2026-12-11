@@ -82,116 +82,114 @@ function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-surface-canvas flex flex-col items-center justify-center p-4 sm:p-6">
-      <div className="w-full max-w-md space-y-6">
-        <div className="flex flex-col items-center text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-md mb-3">
-            <GraduationCap className="h-6 w-6" />
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Create your StudyFlow account
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Organize coursework, deadlines, and weekly study schedules
-          </p>
+    <>
+      <div className="flex flex-col items-center text-center">
+        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-md mb-3">
+          <GraduationCap className="h-6 w-6" />
         </div>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          Create your StudyFlow account
+        </h1>
+        <p className="text-sm text-slate-500 mt-1">
+          Organize coursework, deadlines, and weekly study schedules
+        </p>
+      </div>
 
-        <Card padding="lg">
-          <form onSubmit={handleSubmit} noValidate className="space-y-4">
-            {serverError && (
-              <div
-                role="alert"
-                className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700"
-              >
-                {serverError}
-              </div>
-            )}
-
-            <Input
-              label="Full Name"
-              type="text"
-              name="name"
-              autoComplete="name"
-              icon={User}
-              placeholder="Nandini Singh"
-              value={form.name}
-              onChange={handleChange('name')}
-              error={errors.name}
-            />
-
-            <Input
-              label="Email Address"
-              type="email"
-              name="email"
-              autoComplete="email"
-              icon={Mail}
-              placeholder="student@college.edu"
-              value={form.email}
-              onChange={handleChange('email')}
-              error={errors.email}
-            />
-
-            <div className="relative">
-              <Input
-                label="Password"
-                type={showPassword ? 'text' : 'password'}
-                name="password"
-                autoComplete="new-password"
-                icon={Lock}
-                placeholder="Minimum 6 characters"
-                value={form.password}
-                onChange={handleChange('password')}
-                error={errors.password}
-                className="pr-10"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-3 top-[34px] text-slate-400 hover:text-slate-600"
-              >
-                {showPassword ? (
-                  <EyeOff className="h-4 w-4" />
-                ) : (
-                  <Eye className="h-4 w-4" />
-                )}
-              </button>
+      <Card padding="lg">
+        <form onSubmit={handleSubmit} noValidate className="space-y-4">
+          {serverError && (
+            <div
+              role="alert"
+              className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700"
+            >
+              {serverError}
             </div>
+          )}
 
+          <Input
+            label="Full Name"
+            type="text"
+            name="name"
+            autoComplete="name"
+            icon={User}
+            placeholder="Nandini Singh"
+            value={form.name}
+            onChange={handleChange('name')}
+            error={errors.name}
+          />
+
+          <Input
+            label="Email Address"
+            type="email"
+            name="email"
+            autoComplete="email"
+            icon={Mail}
+            placeholder="student@college.edu"
+            value={form.email}
+            onChange={handleChange('email')}
+            error={errors.email}
+          />
+
+          <div className="relative">
             <Input
-              label="Confirm Password"
+              label="Password"
               type={showPassword ? 'text' : 'password'}
-              name="confirmPassword"
+              name="password"
               autoComplete="new-password"
               icon={Lock}
-              placeholder="Re-enter your password"
-              value={form.confirmPassword}
-              onChange={handleChange('confirmPassword')}
-              error={errors.confirmPassword}
+              placeholder="Minimum 6 characters"
+              value={form.password}
+              onChange={handleChange('password')}
+              error={errors.password}
+              className="pr-10"
             />
-
-            <Button
-              type="submit"
-              isLoading={submitting}
-              className="w-full mt-2"
-              size="lg"
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              className="absolute right-3 top-[34px] text-slate-400 hover:text-slate-600"
             >
-              Create Account
-            </Button>
-          </form>
+              {showPassword ? (
+                <EyeOff className="h-4 w-4" />
+              ) : (
+                <Eye className="h-4 w-4" />
+              )}
+            </button>
+          </div>
 
-          <p className="mt-5 text-center text-xs text-slate-500">
-            Already registered?{' '}
-            <Link
-              to="/login"
-              className="font-semibold text-brand-600 hover:text-brand-700"
-            >
-              Sign in
-            </Link>
-          </p>
-        </Card>
-      </div>
-    </div>
+          <Input
+            label="Confirm Password"
+            type={showPassword ? 'text' : 'password'}
+            name="confirmPassword"
+            autoComplete="new-password"
+            icon={Lock}
+            placeholder="Re-enter your password"
+            value={form.confirmPassword}
+            onChange={handleChange('confirmPassword')}
+            error={errors.confirmPassword}
+          />
+
+          <Button
+            type="submit"
+            isLoading={submitting}
+            className="w-full mt-2"
+            size="lg"
+          >
+            Create Account
+          </Button>
+        </form>
+
+        <p className="mt-5 text-center text-xs text-slate-500">
+          Already registered?{' '}
+          <Link
+            to="/login"
+            className="font-semibold text-brand-600 hover:text-brand-700"
+          >
+            Sign in
+          </Link>
+        </p>
+      </Card>
+    </>
   );
 }
 
