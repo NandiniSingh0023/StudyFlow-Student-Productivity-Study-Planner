@@ -1,0 +1,313 @@
+{
+  "info": {
+    "name": "StudyFlow API Collection",
+    "description": "Complete REST API collection for StudyFlow — Student Productivity and Study Planner.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" },
+    { "key": "subjectId", "value": "" },
+    { "key": "taskId", "value": "" },
+    { "key": "sessionId", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register Student",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.data?.token) { pm.collectionVariables.set('token', json.data.token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nandini Singh\",\n  \"email\": \"nandini@college.edu\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Login Student",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.data?.token) { pm.collectionVariables.set('token', json.data.token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"nandini@college.edu\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Get Current User",
+          "request": { "method": "GET", "url": "{{baseUrl}}/auth/me" }
+        },
+        {
+          "name": "Logout",
+          "request": { "method": "POST", "url": "{{baseUrl}}/auth/logout" }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Get Dashboard Summary",
+          "request": { "method": "GET", "url": "{{baseUrl}}/dashboard" }
+        },
+        {
+          "name": "Get Dashboard Notifications",
+          "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/notifications" }
+        }
+      ]
+    },
+    {
+      "name": "Subjects",
+      "item": [
+        {
+          "name": "List Subjects",
+          "request": { "method": "GET", "url": "{{baseUrl}}/subjects" }
+        },
+        {
+          "name": "Create Subject",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.data?.subject?._id) { pm.collectionVariables.set('subjectId', json.data.subject._id); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Data Structures\",\n  \"color\": \"#2563EB\",\n  \"description\": \"Trees, Graphs, and Dynamic Programming\"\n}"
+            },
+            "url": "{{baseUrl}}/subjects"
+          }
+        },
+        {
+          "name": "Update Subject",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Data Structures & Algorithms\",\n  \"color\": \"#4F46E5\"\n}"
+            },
+            "url": "{{baseUrl}}/subjects/{{subjectId}}"
+          }
+        },
+        {
+          "name": "Delete Subject",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/subjects/{{subjectId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Tasks",
+      "item": [
+        {
+          "name": "List / Filter Tasks",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/tasks?sortBy=dueDate&order=asc"
+          }
+        },
+        {
+          "name": "Create Task",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.data?.task?._id) { pm.collectionVariables.set('taskId', json.data.task._id); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Implement Binary Search Tree Lab\",\n  \"description\": \"Submit AVL balancing test cases\",\n  \"subjectId\": \"{{subjectId}}\",\n  \"priority\": \"high\",\n  \"status\": \"pending\",\n  \"dueDate\": \"2026-12-20\"\n}"
+            },
+            "url": "{{baseUrl}}/tasks"
+          }
+        },
+        {
+          "name": "Update Task",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"in-progress\",\n  \"priority\": \"medium\"\n}"
+            },
+            "url": "{{baseUrl}}/tasks/{{taskId}}"
+          }
+        },
+        {
+          "name": "Toggle Task Completion",
+          "request": { "method": "PATCH", "url": "{{baseUrl}}/tasks/{{taskId}}/toggle" }
+        },
+        {
+          "name": "Delete Task",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/tasks/{{taskId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Study Timetable",
+      "item": [
+        {
+          "name": "List Weekly Sessions",
+          "request": { "method": "GET", "url": "{{baseUrl}}/timetable" }
+        },
+        {
+          "name": "Get Upcoming Sessions",
+          "request": { "method": "GET", "url": "{{baseUrl}}/timetable/upcoming" }
+        },
+        {
+          "name": "Schedule Study Session",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.data?.session?._id) { pm.collectionVariables.set('sessionId', json.data.session._id); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subjectId\": \"{{subjectId}}\",\n  \"title\": \"Graph Traversal Practice\",\n  \"date\": \"2026-12-12\",\n  \"startTime\": \"18:00\",\n  \"endTime\": \"19:30\",\n  \"notes\": \"BFS and Dijkstra problems\"\n}"
+            },
+            "url": "{{baseUrl}}/timetable"
+          }
+        },
+        {
+          "name": "Update Study Session",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"endTime\": \"20:00\"\n}"
+            },
+            "url": "{{baseUrl}}/timetable/{{sessionId}}"
+          }
+        },
+        {
+          "name": "Delete Study Session",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/timetable/{{sessionId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Analytics",
+      "item": [
+        {
+          "name": "Analytics Overview",
+          "request": { "method": "GET", "url": "{{baseUrl}}/analytics/overview" }
+        },
+        {
+          "name": "Subject-Wise Analytics",
+          "request": { "method": "GET", "url": "{{baseUrl}}/analytics/subjects" }
+        },
+        {
+          "name": "Productivity Trends",
+          "request": { "method": "GET", "url": "{{baseUrl}}/analytics/trends" }
+        }
+      ]
+    },
+    {
+      "name": "Profile & Settings",
+      "item": [
+        {
+          "name": "Update Profile & Preferences",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nandini Singh\",\n  \"semester\": \"Semester 3 CS\",\n  \"bio\": \"Focused on DSA and Full-Stack Development\",\n  \"preferences\": {\n    \"dailyStudyGoalHours\": 5,\n    \"dailyTaskGoal\": 6,\n    \"overdueAlerts\": true,\n    \"compactView\": false\n  }\n}"
+            },
+            "url": "{{baseUrl}}/users/profile"
+          }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"password123\",\n  \"newPassword\": \"newpassword123\"\n}"
+            },
+            "url": "{{baseUrl}}/users/password"
+          }
+        }
+      ]
+    }
+  ]
+}
