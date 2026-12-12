@@ -18,11 +18,23 @@ dotenv.config();
 
 const app = express();
 
+app.set('trust proxy', 1);
+
+const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 // Security and request parsing middleware
 app.use(helmet());
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error(`CORS blocked for origin: ${origin}`));
+    },
     credentials: true,
   })
 );
@@ -33,7 +45,15 @@ if (process.env.NODE_ENV !== 'test') {
   app.use(morgan('dev'));
 }
 
-// Health check route
+// Root and health check routes
+app.get('/', (_req, res) => {
+  res.status(200).json({
+    success: true,
+    name: 'StudyFlow API',
+    health: '/api/health',
+  });
+});
+
 app.get('/api/health', (_req, res) => {
   const dbStates = {
     0: 'disconnected',
