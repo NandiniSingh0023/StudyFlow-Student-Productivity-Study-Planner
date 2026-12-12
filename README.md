@@ -70,6 +70,7 @@ studyflow-student-planner/
 │   │   ├── pages/            # Login, Register, Dashboard, Tasks, Subjects, Timetable, Analytics, Settings
 │   │   ├── services/         # api.js + module API services
 │   │   └── utils/            # dateUtils.js, formatters.js
+│   ├── vercel.json           # SPA routing rewrite config for Vercel
 │   └── package.json
 ├── backend/
 │   ├── config/               # db.js
@@ -85,7 +86,10 @@ studyflow-student-planner/
 │   ├── screenshots/          # Live rendered application screenshots
 │   ├── API_DOCS.md
 │   ├── DATABASE_SCHEMA.md
+│   ├── DEPLOYMENT.md
+│   ├── PROJECT_REPORT.md
 │   ├── TEST_REPORT.md
+│   ├── VIVA_QA.md
 │   └── StudyFlow.postman_collection.json
 ├── .env.example
 ├── .gitignore
@@ -153,6 +157,9 @@ Import [`docs/StudyFlow.postman_collection.json`](docs/StudyFlow.postman_collect
 - [REST API Documentation](docs/API_DOCS.md)
 - [Database Schema Documentation](docs/DATABASE_SCHEMA.md)
 - [Testing & Verification Report](docs/TEST_REPORT.md)
+- [Production Deployment Guide](docs/DEPLOYMENT.md)
+- [College Project Report](docs/PROJECT_REPORT.md)
+- [Viva Questions & Answers](docs/VIVA_QA.md)
 
 ---
 
@@ -178,3 +185,22 @@ Import [`docs/StudyFlow.postman_collection.json`](docs/StudyFlow.postman_collect
 
 ### Authentication (Login)
 ![StudyFlow Login](docs/screenshots/login.png)
+
+---
+
+## Deployment
+
+StudyFlow is configured for production deployment with **MongoDB Atlas** (Database), **Render** (Backend API), and **Vercel** (Frontend SPA). See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for full step-by-step instructions.
+
+- **Deployment Status:** Ready for cloud deployment (`frontend/vercel.json` + multi-origin `CLIENT_URL` CORS + `GET /` & `/api/health` configured).
+- **Live Frontend URL:** *Pending deployment (Vercel)*
+- **Live Backend API URL:** *Pending deployment (Render)*
+
+---
+
+## Final Project Checklist
+
+- [x] **Authentication & Security:** Student registration, login, logout, JWT middleware, bcrypt hashing, input validation, and user data isolation (`userId` ownership checks).
+- [x] **Core Modules:** Dashboard KPIs & activity feed, Task CRUD (filter/search/sort/complete), Subject management & cascade cleanup, Weekly Study Timetable, Recharts Productivity Analytics, and Profile/Settings preferences.
+- [x] **Automated Testing:** `23 / 23` backend integration tests passing across `9` suites (`npm test`) and verified Vite production build (`npm run build`).
+- [x] **Documentation & Deliverables:** README, API Docs, Database Schema, Test Report, Postman Collection, Deployment Guide, 7 live UI screenshots, College Project Report, and 20 Viva Q&As.
